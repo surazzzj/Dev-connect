@@ -1,0 +1,198 @@
+const chats = [
+    {
+        id: 1,
+        username: "alexdev",
+        name: "Alex Johnson",
+        avatar: "https://i.pravatar.cc/150?img=12",
+        role: "Senior React Developer",
+        online: true,
+        typing: false,
+        unread: 2,
+        lastSeen: "Online",
+        lastMessage: "Let's review the PR today 🚀",
+        lastTime: "2m",
+        messages: [
+            {
+                id: 1,
+                sender: "me",
+                text: "Hey 👋",
+                time: "10:10 AM",
+                read: true,
+            },
+            {
+                id: 2,
+                sender: "alexdev",
+                text: "Hello!",
+                time: "10:12 AM",
+            },
+            {
+                id: 3,
+                sender: "alexdev",
+                text: "Let's review the PR today 🚀",
+                time: "10:13 AM",
+            },
+        ],
+    },
+
+    {
+        id: 2,
+        username: "sarahui",
+        name: "Sarah Wilson",
+        avatar: "https://i.pravatar.cc/150?img=32",
+        role: "UI/UX Designer",
+        online: true,
+        typing: true,
+        unread: 1,
+        lastSeen: "Typing...",
+        lastMessage: "Typing...",
+        lastTime: "Now",
+        messages: [
+            {
+                id: 1,
+                sender: "me",
+                text: "Your new design looks amazing!",
+                time: "9:50 AM",
+            },
+        ],
+    },
+
+    {
+        id: 3,
+        username: "jamescodes",
+        name: "James Carter",
+        avatar: "https://i.pravatar.cc/150?img=15",
+        role: "Backend Engineer",
+        online: false,
+        typing: false,
+        unread: 0,
+        lastSeen: "2 hours ago",
+        lastMessage: "Docker fixed everything 😂",
+        lastTime: "11:30",
+        messages: [
+            {
+                id: 1,
+                sender: "jamescodes",
+                text: "Docker fixed everything 😂",
+                time: "11:30 AM",
+            },
+        ],
+    },
+
+    {
+        id: 4,
+        username: "emilydev",
+        name: "Emily Brown",
+        avatar: "https://i.pravatar.cc/150?img=24",
+        role: "Frontend Engineer",
+        online: true,
+        typing: false,
+        unread: 0,
+        lastSeen: "Online",
+        lastMessage: "See you tomorrow.",
+        lastTime: "Yesterday",
+        messages: [
+            {
+                id: 1,
+                sender: "me",
+                text: "Thanks!",
+                time: "Yesterday",
+            },
+            {
+                id: 2,
+                sender: "emilydev",
+                text: "See you tomorrow.",
+                time: "Yesterday",
+            },
+        ],
+    },
+
+    {
+        id: 5,
+        username: "rahul_js",
+        name: "Rahul Sharma",
+        avatar: "https://i.pravatar.cc/150?img=51",
+        role: "MERN Stack Developer",
+        online: false,
+        typing: false,
+        unread: 4,
+        lastSeen: "Yesterday",
+        lastMessage: "Can you check my portfolio?",
+        lastTime: "Mon",
+        messages: [
+            {
+                id: 1,
+                sender: "rahul_js",
+                text: "Can you check my portfolio?",
+                time: "Monday",
+            },
+        ],
+    },
+
+    {
+        id: 6,
+        username: "olivia",
+        name: "Olivia Moore",
+        avatar: "https://i.pravatar.cc/150?img=45",
+        role: "DevOps Engineer",
+        online: true,
+        typing: false,
+        unread: 0,
+        lastSeen: "Online",
+        lastMessage: "Kubernetes deployed successfully.",
+        lastTime: "Sun",
+        messages: [
+            {
+                id: 1,
+                sender: "olivia",
+                text: "Kubernetes deployed successfully.",
+                time: "Sunday",
+            },
+        ],
+    },
+
+    {
+        id: 7,
+        username: "kevin_ai",
+        name: "Kevin Lee",
+        avatar: "https://i.pravatar.cc/150?img=62",
+        role: "AI Engineer",
+        online: false,
+        typing: false,
+        unread: 3,
+        lastSeen: "3 days ago",
+        lastMessage: "Let's build something with AI.",
+        lastTime: "Fri",
+        messages: [
+            {
+                id: 1,
+                sender: "kevin_ai",
+                text: "Let's build something with AI.",
+                time: "Friday",
+            },
+        ],
+    },
+
+    {
+        id: 8,
+        username: "sofia",
+        name: "Sofia Garcia",
+        avatar: "https://i.pravatar.cc/150?img=28",
+        role: "Flutter Developer",
+        online: true,
+        typing: false,
+        unread: 0,
+        lastSeen: "Online",
+        lastMessage: "Good night 🌙",
+        lastTime: "Thu",
+        messages: [
+            {
+                id: 1,
+                sender: "sofia",
+                text: "Good night 🌙",
+                time: "Thursday",
+            },
+        ],
+    },
+];
+
+export default chats;

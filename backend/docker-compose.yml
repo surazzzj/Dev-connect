@@ -1,0 +1,28 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: devconnect-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: devconnect
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  devconnect-backend:
+    build: .
+    container_name: devconnect-backend
+    depends_on:
+      - mysql
+    env_file:
+      - .env
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/devconnect?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    ports:
+      - "8080:8080"
+    restart: always
+
+volumes:
+  mysql-data:

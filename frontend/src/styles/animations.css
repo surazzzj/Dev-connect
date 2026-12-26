@@ -1,0 +1,56 @@
+@keyframes auroraLeft {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate(90px, 70px) scale(1.12);
+  }
+
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes auroraRight {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate(-90px, -70px) scale(1.12);
+  }
+
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+.animate-aurora-left {
+  animation: auroraLeft 18s ease-in-out infinite;
+}
+
+.animate-aurora-right {
+  animation: auroraRight 20s ease-in-out infinite;
+}
+
+/* ---------- Gradient Text Animation ---------- */
+
+@keyframes gradient-x {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-gradient-x {
+  background-size: 250% 250%;
+  animation: gradient-x 6s ease infinite;
+}
