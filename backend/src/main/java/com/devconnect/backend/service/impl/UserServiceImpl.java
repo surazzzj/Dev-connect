@@ -18,10 +18,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -34,6 +33,7 @@ public class UserServiceImpl implements UserService {
     private final CommentRepository commentRepository;
     private final ConnectionRepository connectionRepository;
     private final NotificationRepository notificationRepository;
+    private final ProjectRepository projectRepository;
     private final CloudinaryService cloudinaryService;
 
     public UserServiceImpl(
@@ -45,6 +45,7 @@ public class UserServiceImpl implements UserService {
             CommentRepository commentRepository,
             ConnectionRepository connectionRepository,
             NotificationRepository notificationRepository,
+            ProjectRepository projectRepository,
             CloudinaryService cloudinaryService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -54,6 +55,7 @@ public class UserServiceImpl implements UserService {
         this.commentRepository = commentRepository;
         this.connectionRepository = connectionRepository;
         this.notificationRepository = notificationRepository;
+        this.projectRepository = projectRepository;
         this.cloudinaryService = cloudinaryService;
     }
 
@@ -245,10 +247,29 @@ public class UserServiceImpl implements UserService {
         User currentUser = getAuthenticatedUser();
         int max = Math.max(1, Math.min(limit, 50));
 
+        Set<String> mySkillsLower = new HashSet<>();
+        for (String s : StringListUtils.toList(currentUser.getSkills())) {
+            mySkillsLower.add(s.toLowerCase());
+        }
+
         return userRepository.findAll().stream()
                 .filter(u -> !u.getId().equals(currentUser.getId()))
-                .map(u -> mapToEnrichedResponse(u, currentUser))
-                .sorted(Comparator.comparing(u -> "CONNECTED".equals(u.getConnectionStatus()) ? 1 : 0))
+                .map(u -> {
+                    UserResponseDTO dto = mapToEnrichedResponse(u, currentUser);
+                    List<String> shared = StringListUtils.toList(u.getSkills()).stream()
+                            .filter(s -> mySkillsLower.contains(s.toLowerCase()))
+                            .toList();
+                    int score = mySkillsLower.isEmpty()
+                            ? 0
+                            : (int) Math.round((shared.size() * 100.0) / Math.max(1, mySkillsLower.size()));
+                    dto.setCommonSkills(shared);
+                    dto.setMatchScore(Math.min(100, score));
+                    return dto;
+                })
+                .sorted(Comparator
+                        .comparingInt((UserResponseDTO u) -> "CONNECTED".equals(u.getConnectionStatus()) ? 1 : 0)
+                        .thenComparing(Comparator.comparingInt((UserResponseDTO u) -> u.getMatchScore() != null ? u.getMatchScore() : 0).reversed())
+                        .thenComparing(Comparator.comparingLong((UserResponseDTO u) -> u.getPostsCount() != null ? u.getPostsCount() : 0L).reversed()))
                 .limit(max)
                 .toList();
     }
@@ -294,6 +315,7 @@ public class UserServiceImpl implements UserService {
         User currentUser = getAuthenticatedUser();
 
         long postsCount = postRepository.countByUserId(currentUser.getId());
+        long projectsCount = projectRepository.countByOwnerId(currentUser.getId());
         long connectionsCount = connectionRepository.countAcceptedConnections(currentUser.getId());
         long pendingIncomingCount = connectionRepository.countByReceiverAndStatus(currentUser, ConnectionStatus.PENDING);
         long pendingSentCount = connectionRepository.countByRequesterAndStatus(currentUser, ConnectionStatus.PENDING);
@@ -350,6 +372,7 @@ public class UserServiceImpl implements UserService {
         return DashboardDTO.builder()
                 .user(mapToEnrichedResponse(currentUser, currentUser))
                 .postsCount(postsCount)
+                .projectsCount(projectsCount)
                 .connectionsCount(connectionsCount)
                 .pendingIncomingCount(pendingIncomingCount)
                 .pendingSentCount(pendingSentCount)
@@ -360,6 +383,91 @@ public class UserServiceImpl implements UserService {
                 .recentPosts(recentPosts)
                 .recentActivity(recentActivity)
                 .suggestedDevelopers(suggested)
+                .build();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public DeveloperJourneyDTO getDeveloperJourney() {
+        User currentUser = getAuthenticatedUser();
+        List<Post> myPosts = postRepository.findByUserId(currentUser.getId());
+        List<Project> myProjects = projectRepository.findByOwnerIdOrderByCreatedAtDesc(currentUser.getId());
+        long commentsCount = commentRepository.findAll().stream()
+                .filter(c -> c.getUser() != null && c.getUser().getId().equals(currentUser.getId()))
+                .count();
+        long connectionsCount = connectionRepository.countAcceptedConnections(currentUser.getId());
+
+        Map<LocalDate, Integer> dailyCounts = new HashMap<>();
+        for (Post p : myPosts) {
+            if (p.getCreatedAt() != null) {
+                dailyCounts.merge(p.getCreatedAt().toLocalDate(), 1, Integer::sum);
+            }
+        }
+        for (Project pr : myProjects) {
+            if (pr.getCreatedAt() != null) {
+                dailyCounts.merge(pr.getCreatedAt().toLocalDate(), 1, Integer::sum);
+            }
+        }
+
+        LocalDate today = LocalDate.now();
+        List<DeveloperJourneyDTO.DailyActivity> heatmap = new ArrayList<>();
+        int activeDays = 0;
+        for (int i = 83; i >= 0; i--) {
+            LocalDate day = today.minusDays(i);
+            int count = dailyCounts.getOrDefault(day, 0);
+            if (count > 0) activeDays++;
+            heatmap.add(DeveloperJourneyDTO.DailyActivity.builder()
+                    .date(day.toString())
+                    .count(count)
+                    .build());
+        }
+
+        int streak = 0;
+        LocalDate cursor = dailyCounts.containsKey(today) ? today : today.minusDays(1);
+        while (dailyCounts.getOrDefault(cursor, 0) > 0) {
+            streak++;
+            cursor = cursor.minusDays(1);
+        }
+
+        long totalContributions = myPosts.size() + myProjects.size() + commentsCount;
+
+        List<DeveloperJourneyDTO.Achievement> achievements = List.of(
+                DeveloperJourneyDTO.Achievement.builder()
+                        .id("first-post")
+                        .title("First Post")
+                        .description("Share your first update in the community feed")
+                        .unlocked(!myPosts.isEmpty())
+                        .build(),
+                DeveloperJourneyDTO.Achievement.builder()
+                        .id("project-shipper")
+                        .title("Project Shipper")
+                        .description("Publish your first project in the showcase")
+                        .unlocked(!myProjects.isEmpty())
+                        .build(),
+                DeveloperJourneyDTO.Achievement.builder()
+                        .id("network-builder")
+                        .title("Network Builder")
+                        .description("Connect with at least 3 developers")
+                        .unlocked(connectionsCount >= 3)
+                        .build(),
+                DeveloperJourneyDTO.Achievement.builder()
+                        .id("active-contributor")
+                        .title("Active Contributor")
+                        .description("Complete 5+ posts, projects, or comments")
+                        .unlocked(totalContributions >= 5)
+                        .build()
+        );
+
+        return DeveloperJourneyDTO.builder()
+                .currentStreak(streak)
+                .activeDays(activeDays)
+                .totalContributions(totalContributions)
+                .projectsCount(myProjects.size())
+                .postsCount(myPosts.size())
+                .commentsCount(commentsCount)
+                .connectionsCount(connectionsCount)
+                .heatmap(heatmap)
+                .achievements(achievements)
                 .build();
     }
 

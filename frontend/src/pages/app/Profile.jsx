@@ -18,6 +18,9 @@ import {
   Users,
   Heart,
   MessageSquare,
+  FolderGit2,
+  ExternalLink,
+  Eye,
 } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import toast from "react-hot-toast";
@@ -26,6 +29,7 @@ import {
   connectionService,
   followService,
   postService,
+  projectService,
   userService,
 } from "../../services/apiServices";
 import { getErrorMessage } from "../../api/client";
@@ -43,6 +47,7 @@ export default function Profile() {
 
   const [profile, setProfile] = useState(null);
   const [userPosts, setUserPosts] = useState([]);
+  const [userProjects, setUserProjects] = useState([]);
   const [activeTab, setActiveTab] = useState("Posts");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -61,12 +66,16 @@ export default function Profile() {
       }
       setProfile(data);
 
-      const postsData = await postService.getByUser(data.id);
+      const [postsData, projectsData] = await Promise.all([
+        postService.getByUser(data.id),
+        projectService.getByUser(data.id),
+      ]);
       setUserPosts(
         (Array.isArray(postsData) ? postsData : [])
           .map((p) => normalizePost(p, authUser?.id))
           .filter(Boolean)
       );
+      setUserProjects(Array.isArray(projectsData) ? projectsData : []);
     } catch (err) {
       setError(getErrorMessage(err, "Developer profile not found"));
       setProfile(null);
@@ -385,21 +394,105 @@ export default function Profile() {
       </section>
 
       {/* Tabs */}
-      <div className="flex gap-2 rounded-2xl border border-white/10 bg-white/[0.04] p-2 backdrop-blur-2xl">
-        {["Posts", "About", "Skills"].map((tab) => (
+      <div className="flex gap-2 rounded-2xl border border-white/[0.08] bg-[#0F1522] p-1.5">
+        {["Posts", "Projects", "About", "Skills"].map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
             className={`flex-1 rounded-xl py-2.5 text-sm font-medium transition ${
               activeTab === tab
-                ? "bg-gradient-to-r from-fuchsia-500 to-violet-600 text-white"
-                : "text-white/60 hover:bg-white/5 hover:text-white"
+                ? "bg-indigo-600 text-white"
+                : "text-slate-400 hover:bg-white/5 hover:text-white"
             }`}
           >
             {tab}
+            {tab === "Projects" && userProjects.length > 0 && ` (${userProjects.length})`}
           </button>
         ))}
       </div>
+
+      {/* Projects Tab */}
+      {activeTab === "Projects" && (
+        <div className="grid gap-5 sm:grid-cols-2">
+          {userProjects.length === 0 ? (
+            <div className="sm:col-span-2 rounded-2xl border border-white/[0.08] bg-[#0F1522] p-14 text-center text-sm text-slate-400">
+              No projects published yet.
+              {profile.isOwnProfile && (
+                <div className="mt-4">
+                  <Link
+                    to="/projects"
+                    className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
+                  >
+                    <FolderGit2 size={14} /> Publish a project
+                  </Link>
+                </div>
+              )}
+            </div>
+          ) : (
+            userProjects.map((project) => (
+              <article
+                key={project.id}
+                className="flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0F1522]"
+              >
+                {project.thumbnailUrl ? (
+                  <img
+                    src={project.thumbnailUrl}
+                    alt={project.title}
+                    loading="lazy"
+                    className="aspect-[16/10] w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex aspect-[16/10] w-full items-center justify-center bg-[#141B2D] text-indigo-400">
+                    <FolderGit2 size={32} />
+                  </div>
+                )}
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="font-heading text-base font-bold text-slate-50">
+                    {project.title}
+                  </h3>
+                  <p className="mt-1.5 line-clamp-2 flex-1 text-sm text-slate-400">
+                    {project.description}
+                  </p>
+                  {project.techStack?.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {project.techStack.slice(0, 4).map((t) => (
+                        <span
+                          key={t}
+                          className="rounded-md bg-indigo-500/10 px-2 py-0.5 text-[11px] font-medium text-indigo-300"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3 text-xs text-slate-400">
+                    <div className="flex gap-3">
+                      {project.githubUrl && (
+                        <a href={project.githubUrl} target="_blank" rel="noreferrer" className="hover:text-white">
+                          <FaGithub size={15} />
+                        </a>
+                      )}
+                      {project.liveUrl && (
+                        <a href={project.liveUrl} target="_blank" rel="noreferrer" className="hover:text-white">
+                          <ExternalLink size={14} />
+                        </a>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="inline-flex items-center gap-1">
+                        <Heart size={13} /> {project.likesCount ?? 0}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Eye size={13} /> {project.viewsCount ?? 0}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))
+          )}
+        </div>
+      )}
 
       {/* Tab Content */}
       {activeTab === "Posts" && (

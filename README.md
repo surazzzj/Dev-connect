@@ -1,26 +1,29 @@
-# DevConnect 🚀
+# DevConnect
 ### Connect. Collaborate. Grow.
 
-**DevConnect** is a full-stack developer networking platform designed to bring developers together in one place. Create your professional profile, share knowledge, discover like-minded developers, build meaningful connections, and communicate through real-time messaging.
+**DevConnect** is a full-stack developer networking platform designed to bring developers together in one place. Create your professional profile, publish projects, share knowledge, discover developers with overlapping skills, build meaningful connections, and communicate through persistent real-time messaging.
 
-Built with a modern **React + Spring Boot** architecture, DevConnect combines professional networking with an interactive developer community experience.
+Built with a modern **React 19 + Spring Boot 4.1.0** architecture, DevConnect combines professional networking with an interactive developer community experience.
 
 ---
 
-## ✨ Key Features
+## Key Features
 
 | Feature | Description |
 |---|---|
-| 🔐 Authentication | Secure registration, login, JWT authentication, refresh token rotation, and BCrypt password hashing. |
-| 👨‍💻 Developer Profiles | Personalized profiles with bio, skills, experience, location, social links, and profile images. |
-| 📰 Social Feed | Create posts, share code snippets, images, links, and tags with interactive likes and comments. |
-| 🤝 Developer Connections | Discover developers, send connection requests, manage connections, and follow users. |
-| 💬 Real-Time Chat | Direct messaging with persistent conversations, image attachments, emoji support, read receipts, and unread indicators. |
-| 🔔 Notifications | Stay updated with connection requests, interactions, and other activities. |
-| 📊 Dashboard | Personalized dashboard with developer statistics, recent activity, and suggested connections. |
-| 🔎 Developer Discovery | Find developers through name, skills, role, and location-based searches. |
+| Public Landing Page | Responsive landing page with live DB-backed platform stats, monthly growth chart, trending projects, public activity feed, and feature showcase. |
+| Authentication | Secure registration, login, JWT authentication, refresh token rotation, and BCrypt password hashing. |
+| Developer Profiles | Personalized profiles with bio, role, company, skills, location, social links, avatar upload, posts tab, and projects tab. |
+| Project Showcase | Publish, edit, delete, search, filter by tech stack, sort (`Trending`, `Latest`, `Most Liked`), upload thumbnails, track views, and like projects. |
+| Community Feed | Create posts, share code snippets with syntax highlighting, images, links, and tags with interactive likes, comments, and feed filters. |
+| Developer Connections | Skill-based developer discovery, search by name/skills/role/location, connection requests (send/accept/reject/cancel/remove), and follow/unfollow. |
+| Real-Time Chat | Persistent MySQL direct messaging with image attachments, emoji picker, read receipts, unread indicators, WebSocket/STOMP live updates, and polling fallback. |
+| Dashboard & Journey | Live developer statistics, 84-day contribution heatmap, real streaks, earned achievements, recent activity, and suggested connections. |
+| Notifications | Real backend notifications for likes, comments, follows, and connection activity with read/unread state and navigation. |
 
-## 🛠️ Tech Stack
+---
+
+## Tech Stack
 
 **Frontend**
 - React 19
@@ -29,34 +32,25 @@ Built with a modern **React + Spring Boot** architecture, DevConnect combines pr
 - Tailwind CSS v4
 - Axios
 - Framer Motion
-- WebSocket (STOMP)
+- WebSocket (STOMP + SockJS)
 
 **Backend**
 - Java 17
-- Spring Boot 4
+- Spring Boot 4.1.0
 - Spring Security
-- Spring Data JPA
-- Hibernate
+- Spring Data JPA / Hibernate
 - JWT Authentication
 - WebSocket (STOMP)
 - Maven
 
 **Database & Services**
-- MySQL
-- Cloudinary
+- MySQL 8
+- Cloudinary (with local `/uploads/**` fallback)
 - BCrypt
-
-**Development Tools**
-- Git & GitHub
-- Postman
-- VS Code
-- MySQL Workbench
 
 ---
 
-## 🏗️ Project Architecture
-
-DevConnect follows a client-server architecture with REST APIs for application operations and WebSocket communication for real-time messaging.
+## Project Architecture
 
 ```text
                  DEVCONNECT
@@ -65,10 +59,10 @@ DevConnect follows a client-server architecture with REST APIs for application o
           |                       |
       FRONTEND                 BACKEND
           |                       |
-     React 19                Spring Boot 4
-       Vite                  REST APIs
+     React 19               Spring Boot 4.1
+       Vite                   REST APIs
    Tailwind CSS             Spring Security
-          |                  JWT Authentication
+          |                  JWT + Refresh
        Axios                WebSocket / STOMP
           |                       |
           +-----------+-----------+
@@ -81,40 +75,40 @@ DevConnect follows a client-server architecture with REST APIs for application o
                   Cloudinary
 ```
 
-## 📂 Project Structure
+## Project Structure
 
 ```text
 DevConnect/
-│
-├── backend/
-│   ├── src/
-│   │   └── main/
-│   │       ├── java/
-│   │       └── resources/
+├── backend/                # Spring Boot 4.1.0 (Java 17)
+│   ├── src/main/java/com/devconnect/backend/
+│   │   ├── config/         # Security, CORS, JWT filter, WebSocket, Swagger, Cloudinary
+│   │   ├── controller/     # Auth, User, Post, Comment, Like, Follow, Connection, Project, Message, Notification, Public, Upload
+│   │   ├── dto/            # Request/response contracts
+│   │   ├── entity/         # User, Post, Comment, Like, Follow, Connection, Project, ProjectLike, Conversation, Message, Notification
+│   │   ├── exception/      # Custom exceptions & GlobalExceptionHandler
+│   │   ├── repository/     # Spring Data JPA repositories
+│   │   ├── security/       # JwtService
+│   │   └── service/        # Service interfaces & transactional implementations
 │   ├── Dockerfile
-│   └── pom.xml
-│
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── services/
-│   │   ├── context/
-│   │   └── assets/
-│   ├── public/
-│   ├── vercel.json
-│   └── package.json
-│
-└── README.md
+│   ├── docker-compose.yml
+│   └── .env.example
+└── frontend/               # React 19 + Vite + Tailwind CSS v4
+    ├── src/
+    │   ├── api/            # Axios client with auto JWT refresh interceptor
+    │   ├── components/     # Navbar, Sidebars, Feed, Messages, Profile, UI components
+    │   ├── context/        # AuthContext & AppContext
+    │   ├── pages/          # Home, Login, Register, Dashboard, Feed, Projects, Explore, Connections, Search, Messages, Notifications, Profile, Settings
+    │   ├── routes/         # AppRoutes & ProtectedRoute
+    │   └── services/       # API service modules & WebSocket helper
+    ├── vercel.json         # SPA rewrite rules
+    └── .env.example
 ```
 
-## ⚙️ Getting Started
+---
 
-Follow these instructions to run DevConnect locally.
+## Getting Started
 
 ### Prerequisites
-
-Make sure you have the following installed:
 
 - Java 17+
 - Maven
@@ -125,132 +119,83 @@ Make sure you have the following installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/surazzzj/DevConnect.git
-
-cd DevConnect
+git clone https://github.com/surazzzj/Dev-connect.git
+cd Dev-connect
 ```
 
 ### 2. Backend Setup
 
-Navigate to the backend directory:
-
 ```bash
 cd backend
-```
-
-Create a `.env` file using the provided example:
-
-```bash
 cp .env.example .env
 ```
 
-Configure your environment variables:
+Configure `backend/.env`:
 
 ```env
-DB_URL=jdbc:mysql://localhost:3306/devconnect
+DB_URL=jdbc:mysql://localhost:3306/devconnect?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
 DB_USERNAME=your_mysql_username
 DB_PASSWORD=your_mysql_password
-
-JWT_SECRET=your_secure_jwt_secret
-
+JWT_SECRET=your_secure_jwt_secret_at_least_32_characters
 CORS_ALLOWED_ORIGINS=http://localhost:5173
-
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 ```
 
-Start the Spring Boot application:
+Start the backend:
 
 ```bash
 mvn spring-boot:run
 ```
 
-Backend runs at:
+Backend URL: `http://localhost:8080`
+Swagger API Docs: `http://localhost:8080/swagger-ui.html`
 
-`http://localhost:8080`
+Run integration tests:
 
-API Documentation:
-
-`http://localhost:8080/swagger-ui.html`
+```bash
+mvn test
+```
 
 ### 3. Frontend Setup
 
-Open a new terminal:
-
 ```bash
 cd frontend
-```
-
-Install dependencies:
-
-```bash
 npm install
 ```
 
-Create your frontend environment file:
+Optional: create `frontend/.env` to override API URLs:
 
 ```env
 VITE_API_URL=http://localhost:8080/api
 VITE_WS_URL=http://localhost:8080/ws
 ```
 
-Start the development server:
+Start the dev server:
 
 ```bash
 npm run dev
 ```
 
-Frontend runs at:
-
-`http://localhost:5173`
+Frontend URL: `http://localhost:5173`
 
 ---
 
-## 🌐 Deployment
-
-DevConnect supports separate frontend and backend deployment.
+## Deployment
 
 | Component | Platform | Configuration |
 |---|---|---|
-| Frontend | Vercel | Root Directory: `frontend` |
-| Backend | Render / Railway | Root Directory: `backend` |
-| Database | MySQL Hosting | Configure production database credentials |
-| Image Storage | Cloudinary | Configure Cloudinary credentials |
+| Frontend | Vercel | Root Directory: `frontend` (`vercel.json` handles SPA rewrites) |
+| Backend | Render / Railway | Root Directory: `backend` (uses `backend/Dockerfile`, `${PORT:-8080}`) |
+| Database | Managed MySQL | Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` |
+| Media Storage | Cloudinary | Optional — falls back to local `/uploads/**` if unset |
 
-**Frontend environment variables:**
-
-```env
-VITE_API_URL=https://your-backend-url/api
-VITE_WS_URL=https://your-backend-url/ws
-```
-
-**Backend environment variables:**
-
-```env
-DB_URL=your_production_database_url
-DB_USERNAME=your_database_username
-DB_PASSWORD=your_database_password
-JWT_SECRET=your_production_jwt_secret
-CORS_ALLOWED_ORIGINS=your_frontend_url
-```
-
-Configure all secrets through your deployment platform's environment settings. Never commit credentials to GitHub.
+Configure all secrets via your hosting provider's environment settings. Never commit credentials to GitHub.
 
 ---
 
-## 🔮 Future Enhancements
-
-- Group conversations and community channels.
-- Developer collaboration spaces.
-- Advanced developer recommendations.
-- Job and internship discovery.
-- Enhanced profile analytics.
-- Community events and discussions.
-
----
-
-## 👨‍💻 Author
+## Author
 
 **Suraj Rawat**
 
@@ -263,7 +208,7 @@ Full-Stack Developer | MERN Stack | Java & Spring Boot | Exploring Generative AI
 ---
 
 <p align="center">
-  <b>Built with passion, curiosity, and a love for technology. ❤️</b>
+  <b>Built with passion, curiosity, and a love for technology.</b>
   <br/>
   <i>Connect. Collaborate. Grow.</i>
 </p>

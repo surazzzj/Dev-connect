@@ -9,6 +9,7 @@ import Login from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
 import Dashboard from "../pages/app/Dashboard";
 import Feed from "../pages/app/Feed";
+import Projects from "../pages/app/Projects";
 import Explore from "../pages/app/Explore";
 import Connections from "../pages/app/Connections";
 import Search from "../pages/app/Search";
@@ -51,6 +52,7 @@ export default function AppRoutes() {
         >
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/feed" element={<Feed />} />
+          <Route path="/projects" element={<Projects />} />
           <Route path="/explore" element={<Explore />} />
           <Route path="/connections" element={<Connections />} />
           <Route path="/search" element={<Search />} />

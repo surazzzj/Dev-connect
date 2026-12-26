@@ -60,4 +60,8 @@ public class UserResponseDTO {
 
     private Long connectionId;
 
+    private List<String> commonSkills;
+
+    private Integer matchScore;
+
 }
