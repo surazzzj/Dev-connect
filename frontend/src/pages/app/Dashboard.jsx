@@ -15,9 +15,6 @@ import {
   Check,
   AlertCircle,
   RefreshCw,
-  Flame,
-  FolderGit2,
-  Award,
 } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -29,7 +26,6 @@ import Avatar from "../../components/ui/Avatar";
 
 export default function Dashboard() {
   const [data, setData] = useState(null);
-  const [journey, setJourney] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
@@ -38,12 +34,8 @@ export default function Dashboard() {
     setLoading(true);
     setError("");
     try {
-      const [res, journeyRes] = await Promise.all([
-        userService.getDashboard(),
-        userService.getJourney().catch(() => null),
-      ]);
+      const res = await userService.getDashboard();
       setData(res);
-      setJourney(journeyRes);
     } catch (err) {
       setError(getErrorMessage(err, "Failed to load dashboard"));
     } finally {
@@ -244,83 +236,6 @@ export default function Dashboard() {
           );
         })}
       </section>
-
-      {/* Developer Journey (Real Contribution Heatmap & Achievements) */}
-      {journey && (
-        <section className="grid gap-5 rounded-2xl border border-white/[0.08] bg-[#0F1522] p-6 lg:grid-cols-3">
-          <div className="space-y-4 lg:col-span-2">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="flex items-center gap-2 font-heading text-lg font-bold text-slate-50">
-                  <Flame size={18} className="text-indigo-400" />
-                  Developer Journey
-                </h2>
-                <p className="mt-0.5 text-xs text-slate-400">
-                  Real activity over the last 12 weeks ({journey.activeDays} active days · {journey.currentStreak}-day streak)
-                </p>
-              </div>
-              <Link
-                to="/projects"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/[0.07]"
-              >
-                <FolderGit2 size={13} /> {data.projectsCount ?? journey.projectsCount} projects
-              </Link>
-            </div>
-
-            <div className="overflow-x-auto pb-1">
-              <div className="grid min-w-[460px] grid-flow-col grid-rows-7 gap-1.5">
-                {(journey.heatmap || []).map((cell) => {
-                  const intensity =
-                    cell.count === 0
-                      ? "bg-white/[0.05]"
-                      : cell.count === 1
-                        ? "bg-indigo-500/40"
-                        : cell.count === 2
-                          ? "bg-indigo-500/70"
-                          : "bg-indigo-400";
-                  return (
-                    <div
-                      key={cell.date}
-                      title={`${cell.date}: ${cell.count} contribution${cell.count === 1 ? "" : "s"}`}
-                      className={`h-3.5 w-3.5 rounded-[3px] ${intensity}`}
-                    />
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-3 border-t border-white/[0.08] pt-4 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
-            <h3 className="flex items-center gap-1.5 font-heading text-sm font-bold text-slate-100">
-              <Award size={15} className="text-indigo-400" />
-              Achievements
-            </h3>
-            <div className="space-y-2">
-              {(journey.achievements || []).map((ach) => (
-                <div
-                  key={ach.id}
-                  className={`flex items-start gap-2.5 rounded-xl border p-2.5 ${
-                    ach.unlocked
-                      ? "border-indigo-500/30 bg-indigo-500/10"
-                      : "border-white/[0.05] bg-white/[0.02] opacity-60"
-                  }`}
-                >
-                  <Check
-                    size={14}
-                    className={`mt-0.5 shrink-0 ${
-                      ach.unlocked ? "text-emerald-400" : "text-slate-600"
-                    }`}
-                  />
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-slate-100">{ach.title}</p>
-                    <p className="text-[11px] text-slate-400">{ach.description}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* Main Content Grid */}
       <div className="grid gap-6 lg:grid-cols-3">

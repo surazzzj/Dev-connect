@@ -3,7 +3,6 @@ package com.devconnect.backend;
 import com.devconnect.backend.dto.CommentRequestDTO;
 import com.devconnect.backend.dto.LoginRequestDTO;
 import com.devconnect.backend.dto.PostRequestDTO;
-import com.devconnect.backend.dto.ProjectRequestDTO;
 import com.devconnect.backend.dto.RefreshTokenRequestDTO;
 import com.devconnect.backend.dto.SendMessageRequestDTO;
 import com.devconnect.backend.dto.UserProfileUpdateDTO;
@@ -363,78 +362,6 @@ class DevConnectIntegrationTest {
 
         // Alice deletes conversation
         mockMvc.perform(delete("/api/messages/conversations/" + convId)
-                        .header("Authorization", "Bearer " + aliceToken))
-                .andExpect(status().isOk());
-    }
-
-    @Test
-    void projectsShowcasePublicStatsJourneyAndSkillMatchingFlow() throws Exception {
-        JsonNode aliceAuth = registerUser("Proj Alice", "projalice@devconnect.test", "secret123");
-        JsonNode bobAuth = registerUser("Proj Bob", "projbob@devconnect.test", "secret456");
-
-        String aliceToken = aliceAuth.get("accessToken").asText();
-        String bobToken = bobAuth.get("accessToken").asText();
-
-        // Alice publishes a project
-        ProjectRequestDTO proj = ProjectRequestDTO.builder()
-                .title("DevConnect Cloud")
-                .description("Full-stack developer networking platform")
-                .techStack(List.of("Java", "Spring Boot", "React", "MySQL"))
-                .githubUrl("https://github.com/surazzzj/Dev-connect")
-                .build();
-
-        MvcResult createRes = mockMvc.perform(post("/api/projects")
-                        .header("Authorization", "Bearer " + aliceToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(proj)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.title").value("DevConnect Cloud"))
-                .andReturn();
-        long projectId = objectMapper.readTree(createRes.getResponse().getContentAsString()).get("id").asLong();
-
-        // Bob cannot delete Alice's project -> 403
-        mockMvc.perform(delete("/api/projects/" + projectId)
-                        .header("Authorization", "Bearer " + bobToken))
-                .andExpect(status().isForbidden());
-
-        // Bob likes Alice's project
-        mockMvc.perform(post("/api/projects/" + projectId + "/like")
-                        .header("Authorization", "Bearer " + bobToken))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.liked").value(true))
-                .andExpect(jsonPath("$.likesCount").value(1));
-
-        // Public endpoints accessible without auth
-        mockMvc.perform(get("/api/public/stats"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.projectsCount").value(1))
-                .andExpect(jsonPath("$.developersCount").value(2))
-                .andExpect(jsonPath("$.monthlyGrowth.length()").value(6));
-
-        mockMvc.perform(get("/api/public/projects/trending"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].title").value("DevConnect Cloud"));
-
-        mockMvc.perform(get("/api/public/activity"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray());
-
-        // Skill-based suggestions return matchScore > 0 for overlapping skills
-        mockMvc.perform(get("/api/users/suggestions")
-                        .header("Authorization", "Bearer " + aliceToken))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].matchScore").value(100));
-
-        // Developer journey returns 84-day heatmap & unlocked achievement
-        mockMvc.perform(get("/api/users/journey")
-                        .header("Authorization", "Bearer " + aliceToken))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.projectsCount").value(1))
-                .andExpect(jsonPath("$.heatmap.length()").value(84))
-                .andExpect(jsonPath("$.achievements.length()").value(4));
-
-        // Alice deletes her project
-        mockMvc.perform(delete("/api/projects/" + projectId)
                         .header("Authorization", "Bearer " + aliceToken))
                 .andExpect(status().isOk());
     }

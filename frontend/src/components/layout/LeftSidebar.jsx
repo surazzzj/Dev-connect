@@ -3,7 +3,6 @@ import { NavLink, Link, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Newspaper,
-  FolderGit2,
   Compass,
   Users,
   SquarePen,
@@ -26,7 +25,6 @@ export default function LeftSidebar() {
   const links = [
     { name: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
     { name: "Feed", icon: Newspaper, path: "/feed" },
-    { name: "Projects", icon: FolderGit2, path: "/projects" },
     { name: "Explore", icon: Compass, path: "/explore" },
     { name: "Connections", icon: Users, path: "/connections" },
     {

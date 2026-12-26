@@ -33,8 +33,6 @@ public interface UserService {
 
     DashboardDTO getDashboard();
 
-    DeveloperJourneyDTO getDeveloperJourney();
-
     UserResponseDTO mapToBasicResponse(com.devconnect.backend.entity.User user);
 
 }

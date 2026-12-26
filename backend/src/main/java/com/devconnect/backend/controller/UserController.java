@@ -42,11 +42,6 @@ public class UserController {
         return userService.getDashboard();
     }
 
-    @GetMapping("/journey")
-    public DeveloperJourneyDTO getDeveloperJourney() {
-        return userService.getDeveloperJourney();
-    }
-
     @GetMapping("/me")
     public UserResponseDTO getCurrentUser() {
         return userService.getCurrentUser();

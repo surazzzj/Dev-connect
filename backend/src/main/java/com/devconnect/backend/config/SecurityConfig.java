@@ -76,7 +76,6 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/api/auth/**",
-                                "/api/public/**",
                                 "/api/users/register",
                                 "/ws/**",
                                 "/uploads/**",
@@ -84,8 +83,6 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/swagger-ui.html"
                         )
-                        .permitAll()
-                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/projects", "/api/projects/*")
                         .permitAll()
                         .anyRequest()
                         .authenticated())

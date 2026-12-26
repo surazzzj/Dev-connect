@@ -12,7 +12,6 @@ import java.util.List;
 public class DashboardDTO {
     private UserResponseDTO user;
     private long postsCount;
-    private long projectsCount;
     private long connectionsCount;
     private long pendingIncomingCount;
     private long pendingSentCount;
